@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Products</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css?v=6">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link id="favicon" rel="icon" href="">
+  <style>
+    .product-thumbnail {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--gray-200);
+    }
+    .inline-input {
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--gray-300);
+      font-family: inherit;
+      font-size: 0.9rem;
+      width: 80px;
+    }
+    .inline-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+  <style>
+    html:not(.admin-authenticated) { display: none !important; }
+  </style>
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session');
+        const session = await res.json();
+        if (!session.loggedIn || session.role !== 'admin') {
+          window.location.replace('../login.html');
+        } else {
+          document.documentElement.classList.add('admin-authenticated');
+        }
+      } catch (e) {
+        window.location.replace('../login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+
+  <div class="admin-dashboard-container">
+    
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="admin-logo">
+        <img src="" alt="" class="logo-img" style="display: none;">
+        <span><span class="brand-name">Richtwist</span> Admin</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span style="font-size:0.9rem; color: var(--gray-700);">Logged in as <strong>Admin</strong></span>
+        <button onclick="logoutAdmin()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">Log Out</button>
+      </div>
+    </header>
+
+    <!-- Navigation Menu Tabs -->
+    <nav class="admin-actions" style="margin-bottom: 2rem;">
+      <a href="dashboard.html" class="btn btn-secondary">Dashboard Overview</a>
+      <a href="orders.html" class="btn btn-secondary">Manage Orders</a>
+      <a href="products.html" class="btn btn-primary" style="background-color: var(--primary);">Manage Products</a>
+      <a href="../index.html" class="btn btn-secondary" target="_blank">Storefront <i class="fa fa-external-link-alt" style="font-size: 0.75rem; margin-left: 0.25rem;"></i></a>
+    </nav>
+
+    <!-- Header Actions -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <h2 style="font-family:'Poppins';">Manage Store Catalog</h2>
+      <button onclick="openAddModal()" class="btn btn-primary" style="background-color: var(--primary); font-weight: 600;"><i class="fa fa-plus"></i> Add Product</button>
+    </div>
+
+    <!-- Products Table Container -->
+    <div class="table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+                        <th style="width: 80px;">Image</th>
+            <th style="width: 60px;">ID</th>
+            <th style="width: 25%;">Name</th>
+            <th style="width: 15%;">Category</th>
+            <th style="width: 120px;">Price (₹)</th>
+            <th style="width: 100px;">Stock</th>
+            <th style="width: 100px;">Status</th>
+            <th style="width: 220px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-products-table-body">
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem;">Loading products catalog...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div id="add-product-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 1.5rem; font-family:'Poppins';">Add New Product</h3>
+      <form id="add-product-form">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="prod-name" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Product Name *</label>
+          <input type="text" id="prod-name" required placeholder="e.g. Lavender Blossom Candle" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="prod-category" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Category *</label>
+          <input type="text" id="prod-category" required placeholder="e.g. candle, bouquet, cup" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="prod-image" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Image URL / Path *</label>
+          <input type="text" id="prod-image" required placeholder="e.g. /bannu/candle/flower.jpg or web URL" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label for="prod-price" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Price (?) *</label>
+            <input type="number" id="prod-price" required min="1" step="0.01" value="99" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+          </div>
+          <div class="form-group">
+            <label for="prod-stock" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Stock Qty *</label>
+            <input type="number" id="prod-stock" required min="0" value="50" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+          <button type="button" onclick="closeAddModal()" class="btn btn-secondary" style="border-radius: 8px;">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background-color: var(--primary); border-radius: 8px;">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PRODUCT MODAL -->
+  <div id="edit-product-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 1.5rem; font-family:'Poppins';">Edit Product Details</h3>
+      <form id="edit-product-form">
+        <input type="hidden" id="edit-prod-id">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="edit-prod-name" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Product Name *</label>
+          <input type="text" id="edit-prod-name" required placeholder="e.g. Lavender Blossom Candle" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="edit-prod-category" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Category *</label>
+          <input type="text" id="edit-prod-category" required placeholder="e.g. candle, bouquet, cup" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="edit-prod-image" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Image URL / Path *</label>
+          <input type="text" id="edit-prod-image" required placeholder="e.g. /bannu/candle/flower.jpg or web URL" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label for="edit-prod-price" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Price (?) *</label>
+            <input type="number" id="edit-prod-price" required min="1" step="0.01" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-stock" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.25rem;">Stock Qty *</label>
+            <input type="number" id="edit-prod-stock" required min="0" style="width:100%; padding:0.5rem; border:1px solid var(--gray-300); border-radius:6px;">
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+          <button type="button" onclick="closeEditModal()" class="btn btn-secondary" style="border-radius: 8px;">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background-color: var(--primary); border-radius: 8px;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+
+
+
+

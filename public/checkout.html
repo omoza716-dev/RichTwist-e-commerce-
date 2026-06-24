@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link id="favicon" rel="icon" href="">
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="" alt="" class="logo-img" style="display: none;">
+      <span class="brand-name">Richtwist</span>
+    </a>
+  </nav>
+
+  <!-- Checkout Container -->
+  <main class="storefront-container" style="padding-top: 3rem; flex-direction: column; max-width: 800px; margin: 0 auto;">
+    
+    <!-- Step Indicators -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; width: 100%; border-bottom: 2px solid var(--gray-200); padding-bottom: 1.25rem;">
+      <div class="step-indicator active" data-step="1" style="display: flex; align-items: center; gap: 0.5rem; font-family:'Poppins'; font-weight:600;">
+        <span style="height: 28px; width: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 2px solid var(--primary); transition: var(--transition);">1</span>
+        <span>Delivery</span>
+      </div>
+      <div class="step-indicator" data-step="2" style="display: flex; align-items: center; gap: 0.5rem; font-family:'Poppins'; font-weight:600; color: var(--gray-500);">
+        <span style="height: 28px; width: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 2px solid var(--gray-200); transition: var(--transition);">2</span>
+        <span>Review</span>
+      </div>
+      <div class="step-indicator" data-step="3" style="display: flex; align-items: center; gap: 0.5rem; font-family:'Poppins'; font-weight:600; color: var(--gray-500);">
+        <span style="height: 28px; width: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 2px solid var(--gray-200); transition: var(--transition);">3</span>
+        <span>Verification</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: CONTACT & DELIVERY DETAILS -->
+    <div id="checkout-step-1" class="checkout-step-panel" style="width: 100%; display: block;">
+      <div style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Contact & Delivery Details</h3>
+        
+        <form id="checkout-step1-form">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+              <label for="checkout-name">Full Name <span style="color:#E53E3E;">*</span></label>
+              <input type="text" id="checkout-name" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+              <label for="checkout-phone">Mobile Number (10 digits) <span style="color:#E53E3E;">*</span></label>
+              <input type="tel" id="checkout-phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="checkout-email">Email Address <span style="color:var(--gray-500); font-weight:400;">(Optional)</span></label>
+              <input type="email" id="checkout-email" placeholder="Enter your email address">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="checkout-address1">Address Line 1 <span style="color:#E53E3E;">*</span></label>
+              <input type="text" id="checkout-address1" required placeholder="Street address, P.O. box, company name">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="checkout-address2">Address Line 2 <span style="color:var(--gray-500); font-weight:400;">(Optional)</span></label>
+              <input type="text" id="checkout-address2" placeholder="Apartment, suite, unit, building, floor, etc.">
+            </div>
+
+            <div class="form-group">
+              <label for="checkout-city">City <span style="color:#E53E3E;">*</span></label>
+              <input type="text" id="checkout-city" required placeholder="City name">
+            </div>
+
+            <div class="form-group">
+              <label for="checkout-state">State <span style="color:#E53E3E;">*</span></label>
+              <input type="text" id="checkout-state" required placeholder="State name">
+            </div>
+
+            <div class="form-group">
+              <label for="checkout-pin">PIN Code (6 digits) <span style="color:#E53E3E;">*</span></label>
+              <input type="text" id="checkout-pin" required pattern="[0-9]{6}" placeholder="6-digit postal code">
+            </div>
+          </div>
+
+          
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Continue to Order Review</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- STEP 2: ORDER REVIEW -->
+    <div id="checkout-step-2" class="checkout-step-panel" style="width: 100%; display: none;">
+      <div style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Order Review</h3>
+        
+        <div id="checkout-review-items" style="margin-bottom: 1.5rem;">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div style="margin-bottom: 2rem; background: var(--light); padding: 1rem; border-radius: 8px; border: 1px solid var(--gray-200);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <span style="color: var(--gray-500);">Subtotal</span>
+            <span id="review-subtotal">&#8377;0.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <span style="color: var(--gray-500);">Shipping</span>
+            <span id="review-shipping">&#8377;0.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; border-top: 1px solid var(--gray-200); padding-top: 0.75rem;">
+            <span>Grand Total</span>
+            <span id="review-grand-total" style="color: var(--primary);">&#8377;0.00</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button class="btn btn-secondary" onclick="goToStep(1)" style="flex: 1; justify-content: center;">Back to Delivery</button>
+          <button class="btn btn-primary" id="btn-get-otp" onclick="placeOrderAndGetOtp()" style="flex: 2; justify-content: center;">Place Order & Get OTP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: OTP VERIFICATION -->
+    <div id="checkout-step-3" class="checkout-step-panel" style="width: 100%; display: none;">
+      <div style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 2.5rem; text-align: center;">
+        <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Verify OTP Code</h3>
+        <p style="color: var(--gray-500); margin-bottom: 2rem;">For demonstration purposes, your simulated OTP is displayed below. Enter it to confirm your order details and register your account.</p>
+
+        <!-- OTP Display Box -->
+        <div style="margin-bottom: 2.5rem;">
+          <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-500); margin-bottom: 0.5rem;">Your OTP â€” share this with no one</div>
+          <div id="otp-code-box" style="display: inline-block; padding: 1rem 2rem; font-size: 2.5rem; font-weight: 800; color: var(--primary); letter-spacing: 0.1em; background: var(--primary-light); border: 2px dashed var(--primary); border-radius: 12px;">------</div>
+        </div>
+
+        <div class="form-group" style="max-width: 280px; margin: 0 auto 1.5rem auto; text-align: center;">
+          <label for="otp-input" style="font-weight: 600; font-size: 1rem; margin-bottom: 0.75rem;">Enter OTP Code</label>
+          <input type="text" id="otp-input" maxlength="6" style="font-size: 1.5rem; text-align: center; letter-spacing: 0.25em; font-weight: 700; height: 50px;" placeholder="000000">
+        </div>
+
+        <button class="btn btn-primary" id="btn-verify-otp" onclick="verifyOrderOtp()" style="width: 100%; max-width: 280px; justify-content: center; height: 45px;">Confirm OTP & Place Order</button>
+        <p style="font-size: 0.85rem; color: var(--gray-500); margin-top: 1.5rem;">Note: You have a maximum of 3 attempts to enter the correct OTP before your checkout session is cleared.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand-name" style="font-family:'Poppins'; font-weight:800; font-size:1.5rem; margin-bottom:1rem;">Richtwist</div>
+    <p>&copy; 2026 <span class="brand-name">Richtwist</span>. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/checkout.js"></script>
+  
+  <style>
+    .step-indicator {
+      transition: var(--transition);
+    }
+    .step-indicator.active span {
+      background-color: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+    .step-indicator.completed span {
+      background-color: var(--primary-hover);
+      color: var(--white);
+      border-color: var(--primary-hover);
+    }
+  </style>
+</body>
+</html>
+

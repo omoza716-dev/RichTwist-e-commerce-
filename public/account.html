@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link id="favicon" rel="icon" href="">
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="" alt="" class="logo-img" style="display: none;">
+      <span class="brand-name">Richtwist</span>
+    </a>
+    <div class="nav-actions" style="margin-left: auto;">
+      <a href="cart.html" class="nav-btn" title="View Cart">
+        <i class="fa fa-shopping-cart"></i>
+        <span class="badge" style="display: none;">0</span>
+      </a>
+      <button onclick="handleLogout()" class="nav-btn" title="Log Out" style="color: #E53E3E;">
+        <i class="fa fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Login Form Wrapper (If not logged in, show this first) -->
+  <div id="account-unauthenticated" style="display: none; max-width: 400px; margin: 5rem auto; padding: 2.5rem; background: white; border-radius: 12px; border: 1px solid var(--gray-200); box-shadow: var(--shadow);">
+    <h2 style="text-align: center; margin-bottom: 1.5rem; font-family:'Poppins';">Customer Login</h2>
+    <form id="customer-login-form">
+      <div class="form-group">
+        <label for="login-phone">Mobile Number</label>
+        <input type="tel" id="login-phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit number">
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" required placeholder="Enter password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; height: 42px;">Log In</button>
+    </form>
+    <p style="text-align: center; font-size: 0.85rem; color: var(--gray-500); margin-top: 1rem;">Don't have an account? Simply add products to your cart and check out to register automatically!</p>
+  </div>
+
+  <!-- Account Portal Container (Visible when logged in) -->
+  <main id="account-authenticated" class="storefront-container" style="padding-top: 3rem; display: none; flex-direction: row; gap: 2rem; align-items: flex-start;">
+    
+    <!-- Left Column: Profile Card & Password Update -->
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Shop Products Button -->
+        <a href="index.html" class="btn btn-primary" style="width: 100%; justify-content: center; height: 42px; font-weight: 600; font-size: 0.95rem; border-radius: 8px;">
+          <i class="fa fa-shopping-bag" style="margin-right: 0.5rem;"></i> Shop Products / Browse Store
+        </a>
+
+        <!-- Profile Box -->
+      <div style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.5rem;">
+        <h3 style="border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem; margin-bottom: 1rem;">Your Profile</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Full Name</span>
+            <div id="profile-name" style="font-weight: 600; font-size: 1.1rem;">-</div>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Mobile Number</span>
+            <div id="profile-phone" style="font-weight: 600;">-</div>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Email Address</span>
+            <div id="profile-email" style="font-weight: 600;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Password Change Box -->
+      <div style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.5rem;">
+        <h3 style="border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem; margin-bottom: 1rem;">Change Password</h3>
+        <form id="change-password-form">
+          <div class="form-group">
+            <label for="pwd-old">Current Password</label>
+            <input type="password" id="pwd-old" required placeholder="Enter old password">
+          </div>
+          <div class="form-group">
+            <label for="pwd-new">New Password (min 8 chars)</label>
+            <input type="password" id="pwd-new" required placeholder="Enter new password">
+          </div>
+          <button type="submit" class="btn btn-secondary" style="width: 100%; justify-content: center; border-radius: 8px;">Update Password</button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Order History -->
+    <div style="flex: 2; background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.75rem;">
+      <h3 style="border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">Your Order History</h3>
+      
+      <div id="order-history-list">
+        <!-- Renders order rows -->
+        <p style="color: var(--gray-500);">Loading order history...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand-name" style="font-family:'Poppins'; font-weight:800; font-size:1.5rem; margin-bottom:1rem;">Richtwist</div>
+    <p>&copy; 2026 <span class="brand-name">Richtwist</span>. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+
+      // Setup forms
+      setupLoginForm();
+      setupPasswordForm();
+    });
+
+    async function checkAuth() {
+      try {
+        const session = await window.appInitPromise;
+        if (session && session.loggedIn && session.role === 'customer') {
+          showAuthenticatedPortal(session.user);
+        } else {
+          showUnauthenticatedPortal();
+        }
+      } catch (err) {
+        console.error('Auth verification error:', err);
+        showUnauthenticatedPortal();
+      }
+    }
+
+    function showAuthenticatedPortal(user) {
+      document.getElementById('account-unauthenticated').style.display = 'none';
+      
+      const portal = document.getElementById('account-authenticated');
+      portal.style.display = 'flex';
+      portal.style.flexDirection = window.innerWidth <= 768 ? 'column' : 'row';
+
+      // Set profile details
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-phone').textContent = user.phone;
+      document.getElementById('profile-email').textContent = user.email || 'None added';
+
+      loadOrderHistory();
+    }
+
+    function showUnauthenticatedPortal() { window.location.href = 'login.html'; }
+
+    // Load past orders list
+    async function loadOrderHistory() {
+      const historyList = document.getElementById('order-history-list');
+      if (!historyList) return;
+
+      try {
+        const res = await apiFetch('/api/orders/my-orders');
+        const orders = await res.json();
+
+        if (!res.ok) {
+          historyList.innerHTML = '<p style="color:#E53E3E;">Error loading your order log.</p>';
+          return;
+        }
+
+        if (orders.length === 0) {
+          historyList.innerHTML = '<p style="color:var(--gray-500); text-align:center; padding: 2rem;">You haven\'t placed any orders yet.</p>';
+          return;
+        }
+
+        let html = '';
+        orders.forEach(order => {
+          const dateStr = new Date(order.created_at).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+
+          let badgeColor = '#718096'; // grey
+          if (order.status === 'Confirmed') badgeColor = '#3182CE';
+          if (order.status === 'Shipped') badgeColor = '#4299E1';
+          if (order.status === 'Out for Delivery') badgeColor = '#319795';
+          if (order.status === 'Delivered') badgeColor = '#48BB78';
+
+          html += `
+            <div class="order-row" onclick="location.href='order-tracking.html?id=${order.id}'" style="display:flex; justify-content:space-between; align-items:center; border: 1px solid var(--gray-200); padding:1rem; border-radius:8px; margin-bottom:1rem; cursor:pointer; transition:var(--transition);">
+              <div>
+                <div style="font-weight:600; font-size:1rem; color:var(--dark);">Order #${order.id}</div>
+                <div style="font-size:0.85rem; color:var(--gray-500); margin-top:0.15rem;">Placed: ${dateStr} | ${order.items_count} items</div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.4rem;">
+                <div style="font-weight:700; color:var(--primary);">\u20B9${order.total.toFixed(2)}</div>
+                <span style="font-size:0.75rem; background-color:${badgeColor}20; color:${badgeColor}; border:1px solid ${badgeColor}40; padding:0.2rem 0.5rem; border-radius:12px; font-weight:600; text-transform:uppercase;">${order.status}</span>
+              </div>
+            </div>
+          `;
+        });
+
+        historyList.innerHTML = html;
+
+        // Add hover effects dynamically
+        document.querySelectorAll('.order-row').forEach(row => {
+          row.addEventListener('mouseover', () => {
+            row.style.borderColor = 'var(--primary)';
+            row.style.transform = 'translateY(-2px)';
+            row.style.boxShadow = 'var(--shadow)';
+          });
+          row.addEventListener('mouseout', () => {
+            row.style.borderColor = 'var(--gray-200)';
+            row.style.transform = 'none';
+            row.style.boxShadow = 'none';
+          });
+        });
+
+      } catch (err) {
+        console.error('Order history fetch error:', err);
+        historyList.innerHTML = '<p style="color:#E53E3E;">Error loading orders.</p>';
+      }
+    }
+
+    // Forms submission handlers
+    function setupLoginForm() {
+      const loginForm = document.getElementById('customer-login-form');
+      if (!loginForm) return;
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('login-phone').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        const btn = loginForm.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Logging in...';
+
+        try {
+          const res = await apiFetch('/api/auth/login', {
+            method: 'POST',
+            body: { phone, password }
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.error || 'Login failed', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Log In';
+            return;
+          }
+
+          showToast('Logged in successfully!');
+          if (typeof window.refreshSessionCache === 'function') {
+            await window.refreshSessionCache();
+          }
+          checkAuth(); // Switch portals
+        } catch (err) {
+          console.error(err);
+          showToast('Network error during login.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Log In';
+        }
+      });
+    }
+
+    function setupPasswordForm() {
+      const form = document.getElementById('change-password-form');
+      if (!form) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldPassword = document.getElementById('pwd-old').value;
+        const newPassword = document.getElementById('pwd-new').value;
+
+        if (newPassword.length < 8) {
+          showToast('New password must be at least 8 characters long', 'error');
+          return;
+        }
+
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+
+        try {
+          const res = await apiFetch('/api/auth/change-password', {
+            method: 'POST',
+            body: { oldPassword, newPassword }
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.error || 'Password update failed', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Update Password';
+            return;
+          }
+
+          showToast('Password updated successfully!');
+          form.reset();
+          btn.disabled = false;
+          btn.textContent = 'Update Password';
+        } catch (err) {
+          console.error(err);
+          showToast('Network error updating password.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Update Password';
+        }
+      });
+    }
+
+    async function handleLogout() {
+      try {
+        const res = await apiFetch('/api/auth/logout', { method: 'POST' });
+        if (res.ok) {
+          showToast('Logged out successfully');
+          if (typeof window.refreshSessionCache === 'function') {
+            await window.refreshSessionCache();
+          }
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+        }
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
+    }
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link id="favicon" rel="icon" href="">
+  <style>
+    body {
+      background-color: var(--gray-50);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .login-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .login-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+    .login-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--gray-200);
+      margin-bottom: 2rem;
+      gap: 1.5rem;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      padding: 0.5rem 0 0.75rem 0;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--primary);
+    }
+    .login-form {
+      display: none;
+    }
+    .login-form.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="" alt="" class="logo-img" style="display: none;">
+      <span class="brand-name">Richtwist</span>
+    </a>
+  </nav>
+
+  <main class="login-container">
+    <div class="login-card">
+      <div class="login-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Log In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="unified-login-form" class="login-form active">
+        <div class="form-group">
+          <label for="login-identifier">Mobile Number or Username</label>
+          <input type="text" id="login-identifier" required placeholder="Enter mobile number or username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; height: 44px; font-weight: 600; font-size: 1rem;">Sign In</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="unified-register-form" class="login-form">
+        <div class="form-group">
+          <label for="register-name">Full Name</label>
+          <input type="text" id="register-name" required placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label for="register-phone">Mobile Number (10 digits)</label>
+          <input type="tel" id="register-phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit number">
+        </div>
+        <div class="form-group">
+          <label for="register-email">Email Address <span style="font-weight:400; color:var(--gray-500);">(Optional)</span></label>
+          <input type="email" id="register-email" placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password (min 8 characters)</label>
+          <input type="password" id="register-password" required placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label for="register-confirm">Confirm Password</label>
+          <input type="password" id="register-confirm" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; height: 44px; font-weight: 600; font-size: 1rem;">Create Account & Sign In</button>
+      
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--gray-100); padding-top: 1.25rem;">
+        <a href="index.html" style="color: var(--primary); font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; transition: var(--transition);" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+          <i class="fa fa-arrow-left"></i> Back to Store & Browse Products
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand-name" style="font-family:'Poppins'; font-weight:800; font-size:1.5rem; margin-bottom:1rem;">Richtwist</div>
+    <p>&copy; 2026 <span class="brand-name">Richtwist</span>. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirectUrl = urlParams.get('redirect');
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(tab === 'login' ? 'log' : 'up'));
+      });
+      document.querySelectorAll('.login-form').forEach(form => {
+        form.classList.toggle('active', form.id.includes(tab));
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLoginForm();
+      setupRegisterForm();
+    });
+
+    function setupLoginForm() {
+      const form = document.getElementById('unified-login-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const identifier = document.getElementById('login-identifier').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+
+        try {
+          const isAdmin = identifier.toLowerCase() === 'admin123';
+          const loginUrl = isAdmin ? '/api/admin/login' : '/api/auth/login';
+          const body = isAdmin ? { email: identifier, password } : { phone: identifier, password };
+
+          const res = await apiFetch(loginUrl, {
+            method: 'POST',
+            body
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.error || 'Authentication failed', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Sign In';
+            return;
+          }
+
+          showToast('Signed in successfully!');
+          setTimeout(() => {
+            if (isAdmin) {
+              window.location.href = 'admin/dashboard.html';
+            } else if (redirectUrl) {
+              window.location.href = redirectUrl;
+            } else {
+              window.location.href = 'account.html';
+            }
+          }, 1000);
+
+        } catch (err) {
+          console.error(err);
+          showToast('Network error during sign in.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      });
+    }
+
+    function setupRegisterForm() {
+      const form = document.getElementById('unified-register-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value.trim();
+        const phone = document.getElementById('register-phone').value.trim();
+        const email = document.getElementById('register-email').value.trim();
+        const password = document.getElementById('register-password').value;
+        const confirm = document.getElementById('register-confirm').value;
+
+        if (password.length < 8) {
+          showToast('Password must be at least 8 characters long', 'error');
+          return;
+        }
+
+        if (password !== confirm) {
+          showToast('Passwords do not match', 'error');
+          return;
+        }
+
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
+
+        try {
+          const res = await apiFetch('/api/auth/register', {
+            method: 'POST',
+            body: { name, phone, email, password }
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.error || 'Registration failed', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Create Account & Sign In';
+            return;
+          }
+
+          showToast('Account created successfully!');
+          setTimeout(() => {
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+            } else {
+              window.location.href = 'account.html';
+            }
+          }, 1000);
+
+        } catch (err) {
+          console.error(err);
+          showToast('Network error during registration.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Create Account & Sign In';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+
+

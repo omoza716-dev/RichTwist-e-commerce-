@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details Administration</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css?v=6">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link id="favicon" rel="icon" href="">
+  <style>
+    html:not(.admin-authenticated) { display: none !important; }
+  </style>
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session');
+        const session = await res.json();
+        if (!session.loggedIn || session.role !== 'admin') {
+          window.location.replace('../login.html');
+        } else {
+          document.documentElement.classList.add('admin-authenticated');
+        }
+      } catch (e) {
+        window.location.replace('../login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+
+  <div class="admin-dashboard-container">
+    
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="admin-logo">
+        <img src="" alt="" class="logo-img" style="display: none;">
+        <span><span class="brand-name">Richtwist</span> Admin</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <a href="orders.html" style="font-size:0.9rem; text-decoration:underline; color:var(--gray-700);"><i class="fa fa-arrow-left"></i> Manage Orders</a>
+        <button onclick="logoutAdmin()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">Log Out</button>
+      </div>
+    </header>
+
+    <div style="margin-bottom: 2rem;">
+      <h2 style="font-family:'Poppins';">Order Management: #<span id="detail-order-id">-</span></h2>
+      <div style="margin-top: 0.5rem;">
+        Status: <span id="detail-order-status" class="status-badge placed">Loading...</span>
+        <span style="color: var(--gray-500); font-size: 0.9rem; margin-left: 1rem;">Placed on: <span id="detail-order-date">-</span></span>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="admin-detail-grid">
+      
+      <!-- Left Column: Order Items & Delivery Details -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Customer Info Card -->
+        <div class="admin-detail-card">
+          <h3>Customer Profile</h3>
+          <div class="customer-info-block" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Full Name</span>
+              <p id="cust-name" style="font-weight:600;">-</p>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Mobile Number</span>
+              <p id="cust-phone" style="font-weight:600;">-</p>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Email Address</span>
+              <p id="cust-email" style="font-weight:600;">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Card -->
+        <div class="admin-detail-card">
+          <h3>Delivery Address</h3>
+          <div class="address-info-block" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            <div style="grid-column: 1 / -1;">
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Street Address (Line 1)</span>
+              <p id="addr-line1" style="font-weight:500;">-</p>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">Apartment/Unit (Line 2)</span>
+              <p id="addr-line2" style="font-weight:500;">-</p>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">City & State</span>
+              <p id="addr-city-state" style="font-weight:500;">-</p>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase;">PIN Code</span>
+              <p id="addr-pin" style="font-weight:600; color: var(--primary);">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ordered Items Summary -->
+        <div class="admin-detail-card">
+          <h3>Ordered Items Summary</h3>
+          <div id="order-items-list" style="margin-bottom: 1.5rem;">
+            <!-- Render items list -->
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:2px solid var(--gray-200); padding-top:1rem; font-size:1.15rem; font-weight:700;">
+            <span>Grand Total:</span>
+            <span id="order-summary-total" style="color:var(--primary);">&#8377;0.00</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Status Updater & Shipment forms & History Log -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Status Action Card -->
+        <div class="admin-detail-card">
+          <h3>Update Order Stage</h3>
+          <form id="admin-status-form">
+            <div class="form-group">
+              <label for="update-status-select">Select Order Status</label>
+              <select id="update-status-select" required>
+                <option value="Order Placed">Order Placed</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Packed">Packed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; height: 38px;">Update Status</button>
+          </form>
+        </div>
+
+        <!-- Shipment Courier details Card -->
+        <div class="admin-detail-card">
+          <h3>Shipment Tracking Info</h3>
+          <form id="admin-shipment-form">
+            <div class="form-group">
+              <label for="ship-courier">Courier Partner</label>
+              <input type="text" id="ship-courier" placeholder="e-commerce: Delhivery, BlueDart, Bluedart, etc.">
+            </div>
+            <div class="form-group">
+              <label for="ship-tracking">Tracking Number</label>
+              <input type="text" id="ship-tracking" placeholder="Tracking reference code">
+            </div>
+            <div class="form-group">
+              <label for="ship-delivery-date">Estimated Delivery Date</label>
+              <input type="text" id="ship-delivery-date" placeholder="e.g. 28-Jun-2026 or 2 days">
+            </div>
+            <button type="submit" class="btn btn-secondary" style="width: 100%; justify-content: center; border-radius: 8px; font-weight: 500;">Save Shipment Details</button>
+          </form>
+        </div>
+
+        <!-- Status Log History -->
+        <div class="admin-detail-card">
+          <h3>Order Status Updates History</h3>
+          <ul id="status-history-logs" style="list-style: none; padding-left: 0;">
+            <!-- Loaded via JS -->
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+

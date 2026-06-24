@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Orders</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css?v=6">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link id="favicon" rel="icon" href="">
+  <style>
+    html:not(.admin-authenticated) { display: none !important; }
+  </style>
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session');
+        const session = await res.json();
+        if (!session.loggedIn || session.role !== 'admin') {
+          window.location.replace('../login.html');
+        } else {
+          document.documentElement.classList.add('admin-authenticated');
+        }
+      } catch (e) {
+        window.location.replace('../login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+
+  <div class="admin-dashboard-container">
+    
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="admin-logo">
+        <img src="" alt="" class="logo-img" style="display: none;">
+        <span><span class="brand-name">Richtwist</span> Admin</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span style="font-size:0.9rem; color: var(--gray-700);">Logged in as <strong>Admin</strong></span>
+        <button onclick="logoutAdmin()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">Log Out</button>
+      </div>
+    </header>
+
+    <!-- Navigation Menu Tabs -->
+    <nav class="admin-actions" style="margin-bottom: 2rem;">
+      <a href="dashboard.html" class="btn btn-secondary">Dashboard Overview</a>
+      <a href="orders.html" class="btn btn-primary" style="background-color: var(--primary);">Manage Orders</a>
+      <a href="products.html" class="btn btn-secondary">Manage Products</a>
+      <a href="../index.html" class="btn btn-secondary" target="_blank">Storefront <i class="fa fa-external-link-alt" style="font-size: 0.75rem; margin-left: 0.25rem;"></i></a>
+    </nav>
+
+    <!-- Header Actions -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <h2 style="font-family:'Poppins';">Customer Orders Log</h2>
+      
+      <!-- Filter and Search Box -->
+      <div style="display:flex; gap: 1rem; align-items:center; flex-wrap: wrap;">
+        
+        <!-- Status Filter -->
+        <div style="display:flex; align-items:center; gap: 0.5rem;">
+          <label for="filter-status" style="font-size:0.9rem; font-weight:500; white-space:nowrap;">Status:</label>
+          <select id="filter-status" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--gray-200); font-family:inherit; min-width: 140px;">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending (Un-Delivered)</option>
+            <option value="Order Placed">Order Placed</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Packed">Packed</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+
+        <!-- Order Search -->
+        <div style="position:relative; width: 250px;">
+          <input type="text" id="search-orders" placeholder="Search by ID, name, or phone..." style="width:100%; padding:0.5rem 1rem; border-radius:8px; border:1px solid var(--gray-200); font-family:inherit;">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Orders Table Container -->
+    <div class="table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+                          <th style="width: 100px;">Order ID</th>
+              <th style="width: 20%;">Customer Name</th>
+              <th style="width: 130px;">Phone</th>
+              <th style="width: 150px;">Date Placed</th>
+              <th style="width: 100px;">Items Qty</th>
+              <th style="width: 120px;">Grand Total</th>
+              <th style="width: 150px;">Status</th>
+              <th style="width: 100px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="admin-orders-table-body">
+          <!-- Dynamically loaded rows -->
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem;">Loading orders list...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+
+

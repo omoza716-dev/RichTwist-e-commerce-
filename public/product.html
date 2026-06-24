@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link id="favicon" rel="icon" href="">
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="" alt="" class="logo-img" style="display: none;">
+      <span class="brand-name">Richtwist</span>
+    </a>
+    <div class="nav-actions" style="margin-left: auto;">
+      <a href="cart.html" class="nav-btn" title="View Cart">
+        <i class="fa fa-shopping-cart"></i>
+        <span class="badge" style="display: none;">0</span>
+      </a>
+      <a href="account.html" class="nav-btn nav-btn-account" title="My Account">
+        <i class="fa fa-user"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Product Detail Container -->
+  <main class="storefront-container" style="padding-top: 3rem;">
+    <div id="product-detail-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; background: white; border-radius: 12px; border: 1px solid var(--gray-200); padding: 2.5rem; width: 100%;">
+      
+      <!-- Left side: image -->
+      <div style="display: flex; align-items: center; justify-content: center; background-color: #fbfbfb; border-radius: 8px; overflow: hidden; border: 1px solid var(--gray-200); max-height: 450px;">
+        <img id="detail-img" src="" alt="Loading..." style="width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1/1;">
+      </div>
+
+      <!-- Right side: details -->
+      <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;">
+        <div>
+          <span id="detail-category" style="background-color: var(--primary-light); color: var(--primary); text-transform: uppercase; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin-bottom: 0.75rem;">Category</span>
+          <h2 id="detail-name" style="font-size: 2rem; margin-bottom: 0.5rem; line-height: 1.2;">Loading Product...</h2>
+          <div id="detail-price" style="font-size: 1.75rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">&#8377;0.00</div>
+          
+          <div style="border-top: 1px solid var(--gray-200); border-bottom: 1px solid var(--gray-200); padding: 1rem 0; margin-bottom: 1rem;">
+            <h4 style="margin-bottom: 0.5rem;">Product Description</h4>
+            <p id="detail-desc" style="color: var(--gray-700); font-size: 0.95rem;">Handcrafted to perfection with high-quality components. Perfect as a gift or for adding some charm to your daily look.</p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <div>
+              <span style="font-weight: 500; font-size: 0.9rem;">Availability:</span>
+              <span id="detail-stock" style="font-weight: 600; color: #48BB78; margin-left: 0.25rem;">In Stock</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="detail-actions" style="margin-top: 1rem;">
+          <!-- Inline controls dynamic wrapper -->
+          <div id="detail-cart-control">
+            <button class="btn btn-primary" id="btn-add" style="width: 100%; max-width: 250px;">+ Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand-name" style="font-family:'Poppins'; font-weight:800; font-size:1.5rem; margin-bottom:1rem;">Richtwist</div>
+    <p>&copy; 2026 <span class="brand-name">Richtwist</span>. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    let currentProduct = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get('id');
+
+      if (!productId) {
+        renderError('No product ID specified.');
+        return;
+      }
+
+      fetchProductDetail(productId);
+      
+      // Update buttons when cart updates
+      window.addEventListener('cartUpdated', updateCartControls);
+    });
+
+    async function fetchProductDetail(id) {
+      try {
+        const res = await apiFetch(`/api/products/${id}`);
+        const product = await res.json();
+
+        if (!res.ok) {
+          renderError(product.error || 'Product not found.');
+          return;
+        }
+
+        currentProduct = product;
+        
+        // Update DOM
+        document.getElementById('detail-img').src = product.image_path;
+        document.getElementById('detail-img').alt = product.name;
+        document.getElementById('detail-name').textContent = product.name;
+        document.getElementById('detail-category').textContent = product.category;
+        document.getElementById('detail-price').textContent = `\u20B9${product.price.toFixed(2)}`;
+        
+        // Generate nice custom description based on category
+        const customDesc = generateDescription(product.name, product.category);
+        document.getElementById('detail-desc').textContent = customDesc;
+
+        // Stock label
+        const stockEl = document.getElementById('detail-stock');
+        if (product.stock <= 0) {
+          stockEl.textContent = 'Out of Stock';
+          stockEl.style.color = '#E53E3E';
+        } else if (product.stock < 10) {
+          stockEl.textContent = `Only ${product.stock} left in stock!`;
+          stockEl.style.color = '#DD6B20';
+        } else {
+          stockEl.textContent = 'In Stock';
+          stockEl.style.color = '#48BB78';
+        }
+
+        updateCartControls();
+
+        // Update title
+        if (window.storeConfig) {
+          document.title = `${product.name} | ${window.storeConfig.storeName}`;
+        } else {
+          document.title = product.name;
+        }
+
+      } catch (error) {
+        console.error('Fetch product detail error:', error);
+        renderError('Network error retrieving product details.');
+      }
+    }
+
+    function generateDescription(name, category) {
+      const cat = category.toLowerCase();
+      if (cat.includes('bouquet') || cat.includes('flower')) {
+        return `This beautiful ${name} is hand-knit / crafted to represent evergreen nature. Perfect for expressing gratitude, congratulations, or adding a soft aesthetic touch to your home workspace without needing water.`;
+      } else if (cat.includes('cover') || cat.includes('charger') || cat.includes('phone')) {
+        return `Keep your device styled and protected! This custom-designed ${name} combines durability with a soft, handcrafted aesthetic. Made with high-quality materials to resist wear and tear while looking premium.`;
+      } else if (cat.includes('earring') || cat.includes('jewell') || cat.includes('ring')) {
+        return `Accessorize with unique charm! This handcrafted ${name} features intricate detailing and high-quality materials. Safe for daily wear and designed to grab attention with its cute and minimalist style.`;
+      } else if (cat.includes('hair')) {
+        return `Accentuate your hairstyles with this beautiful ${name}. Durable clasp / band that holds firmly without causing damage. Specially crocheted/designed to complement casual or festive looks.`;
+      }
+      return `Elevate your surroundings with this handcrafted ${name}. Created with intricate care and premium materials by Richtwist, it makes for a fantastic personal collectible or a thoughtful gift for someone special.`;
+    }
+
+    function updateCartControls() {
+      if (!currentProduct) return;
+
+      const controlEl = document.getElementById('detail-cart-control');
+      if (!controlEl) return;
+
+      if (currentProduct.stock <= 0) {
+        controlEl.innerHTML = `<button class="btn btn-primary" disabled style="width: 100%; max-width: 250px;">Out of Stock</button>`;
+        return;
+      }
+
+      const cart = getCart();
+      const cartItem = cart.find(item => item.productId === currentProduct.id);
+
+      if (cartItem) {
+        controlEl.innerHTML = `
+          <div style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.5rem;">Item added in cart:</div>
+          <div class="qty-controls" style="width: 160px; height: 40px;">
+            <button class="qty-btn" style="font-size: 1.2rem; width: 45px;" onclick="updateCartQty(${currentProduct.id}, ${cartItem.quantity - 1})">-</button>
+            <span class="qty-val" style="font-size: 1.1rem;">${cartItem.quantity}</span>
+            <button class="qty-btn" style="font-size: 1.2rem; width: 45px;" onclick="updateCartQty(${currentProduct.id}, ${cartItem.quantity + 1})">+</button>
+          </div>
+        `;
+      } else {
+        controlEl.innerHTML = `
+          <button class="btn btn-primary" id="btn-add" style="width: 100%; max-width: 250px;" onclick="addToCart(currentProduct, 1)">+ Add to Cart</button>
+        `;
+      }
+    }
+
+    function renderError(message) {
+      const container = document.getElementById('product-detail-container');
+      if (container) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+            <h3 style="color: #E53E3E; margin-bottom: 1rem;">Product Unavailable</h3>
+            <p style="color: var(--gray-500); margin-bottom: 1.5rem;">${message}</p>
+            <a href="index.html" class="btn btn-primary">Back to Storefront</a>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

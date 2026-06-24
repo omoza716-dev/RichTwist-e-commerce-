@@ -1,0 +1,264 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storefront</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=5">
+  <link id="favicon" rel="icon" href="">
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="" alt="" class="logo-img" style="display: none;">
+      <span class="brand-name">Richtwist</span>
+    </a>
+    
+    <div class="nav-search">
+      <i class="fa fa-search"></i>
+      <input type="text" id="search-input" placeholder="Search beautiful crafts...">
+    </div>
+
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-btn" title="View Cart">
+        <i class="fa fa-shopping-cart"></i>
+        <span class="badge" style="display: none;">0</span>
+      </a>
+      <a href="account.html" class="nav-btn nav-btn-account" title="My Account">
+        <i class="fa fa-user"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Handcrafted Happiness Delivered</h1>
+      <p class="hero-subtitle">Discover unique bouquets, keychains, phone charms, and custom items made with love and precision.</p>
+      <a href="#storefront" class="btn btn-primary">Shop Now</a>
+    </div>
+    <div class="hero-img">
+      <img src="/bannu/logo/ChatGPT Image Jun 24, 2026, 08_46_25 PM.png" alt="Richtwist Featured Craft" style="width: 100%; max-width: 450px; height: auto;">
+    </div>
+  </header>
+
+  <!-- Main Storefront Section -->
+  <section id="storefront" class="storefront-container">
+    
+    <!-- Sidebar Categories -->
+    <aside class="sidebar">
+      <h3>Categories</h3>
+      <ul id="category-list" class="category-list">
+        <li class="category-item active" data-category="All">All Items</li>
+        <!-- Dynamically loaded -->
+      </ul>
+    </aside>
+
+    <!-- Main Content Grid -->
+    <main class="main-content">
+      <div id="product-grid" class="product-grid">
+        <!-- Loading skeletons by default -->
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+      </div>
+    </main>
+
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand-name" style="font-family:'Poppins'; font-weight:800; font-size:1.5rem; margin-bottom:1rem;">Richtwist</div>
+    <p>&copy; 2026 <span class="brand-name">Richtwist</span>. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js?v=5"></script>
+  <script>
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let currentProducts = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('Homepage DOM loaded, initializing...');
+      loadCategories();
+      loadProducts();
+
+      // Search event listener
+      let searchTimeout;
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            searchQuery = searchInput.value.trim();
+            loadProducts();
+          }, 400);
+        });
+      }
+
+      // Listen for cart changes to re-evaluate card buttons
+      window.addEventListener('cartUpdated', () => {
+        console.log('Cart updated event received in index.html, re-rendering products...');
+        renderProductCards();
+      });
+    });
+
+    async function loadCategories() {
+      try {
+        const res = await apiFetch('/api/products/categories');
+        const categories = await res.json();
+        
+        if (!res.ok || !Array.isArray(categories)) {
+          console.error('Failed to load categories:', categories);
+          return;
+        }
+
+        const listEl = document.getElementById('category-list');
+        listEl.innerHTML = '<li class="category-item active" data-category="All">All Items</li>';
+
+        categories.forEach(cat => {
+          const li = document.createElement('li');
+          li.className = 'category-item';
+          li.dataset.category = cat;
+          li.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+          li.addEventListener('click', () => {
+            document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+            li.classList.add('active');
+            activeCategory = cat;
+            loadProducts();
+          });
+          listEl.appendChild(li);
+        });
+
+        // Re-attach active click for 'All'
+        listEl.querySelector('[data-category="All"]').addEventListener('click', (e) => {
+          document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+          e.target.classList.add('active');
+          activeCategory = 'All';
+          loadProducts();
+        });
+
+      } catch (error) {
+        console.error('Error loading categories:', error);
+      }
+    }
+
+    async function loadProducts() {
+      const gridEl = document.getElementById('product-grid');
+      // Only show skeletons on initial load or if the grid is currently empty to prevent flickering
+      if (!gridEl.children.length || currentProducts.length === 0 || gridEl.innerHTML.includes('Error')) {
+        gridEl.innerHTML = `
+          <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+          <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+          <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+          <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text-1"></div><div class="skeleton-text-2"></div></div>
+        `;
+      }
+
+      try {
+        const queryParams = new URLSearchParams();
+        if (activeCategory !== 'All') queryParams.set('category', activeCategory);
+        if (searchQuery) queryParams.set('search', searchQuery);
+
+        const res = await apiFetch(`/api/products?${queryParams.toString()}`);
+        const products = await res.json();
+
+        if (!res.ok || !Array.isArray(products)) {
+          console.error('Failed to load products:', products);
+          gridEl.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #E53E3E; padding: 2rem;">Error loading products.</p>';
+          return;
+        }
+
+        currentProducts = products;
+        renderProductCards();
+
+      } catch (error) {
+        console.error('Error loading products:', error);
+        gridEl.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #E53E3E; padding: 2rem;">Error loading products. Please try again later.</p>';
+      }
+    }
+
+    function renderProductCards() {
+      const gridEl = document.getElementById('product-grid');
+      if (!gridEl) return;
+
+      if (currentProducts.length === 0) {
+        gridEl.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--gray-500); padding: 3rem;">No products found in this category.</p>';
+        return;
+      }
+
+      const cart = getCart();
+      let html = '';
+
+      currentProducts.forEach(prod => {
+        const cartItem = cart.find(item => item.productId === prod.id);
+        
+        let actionButtonHtml = '';
+        if (cartItem) {
+          actionButtonHtml = `
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="event.stopPropagation(); window.updateCartQty(${prod.id}, ${cartItem.quantity - 1})">-</button>
+              <span class="qty-val">${cartItem.quantity}</span>
+              <button class="qty-btn" onclick="event.stopPropagation(); window.updateCartQty(${prod.id}, ${cartItem.quantity + 1})">+</button>
+            </div>
+          `;
+        } else {
+          actionButtonHtml = `
+            <button class="btn-add-to-cart" onclick="event.stopPropagation(); handleAddToCartCard(${prod.id})">+ Add to Cart</button>
+          `;
+        }
+
+        html += `
+          <div class="product-card" style="opacity: 0; animation: fadeIn 0.4s ease forwards;" onclick="location.href='product.html?id=${prod.id}'">
+            <div class="product-img-wrapper">
+              <img src="${prod.image_path}" alt="${prod.name}">
+            </div>
+            <div class="product-info">
+              <div>
+                <h4 class="product-name">${prod.name}</h4>
+                <div style="font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.25rem;">${prod.category}</div>
+              </div>
+              <div>
+                <div class="product-price">\u20B9${prod.price.toFixed(2)}</div>
+                <div class="product-actions">
+                  ${actionButtonHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      gridEl.innerHTML = html;
+    }
+
+    function handleAddToCartCard(productId) {
+      console.log('handleAddToCartCard invoked for product ID:', productId);
+      const product = currentProducts.find(p => p.id === productId);
+      console.log('Found product matching ID:', product);
+      if (product) {
+        if (typeof window.addToCart === 'function') {
+          console.log('Calling window.addToCart...');
+          window.addToCart(product, 1);
+        } else {
+          console.error('Error: window.addToCart is not defined as a function!');
+        }
+      } else {
+        console.error('Error: Product with ID ' + productId + ' not found in currentProducts!');
+      }
+    }
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</body>
+</html>
+

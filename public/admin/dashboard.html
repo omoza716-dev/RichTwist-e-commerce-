@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css?v=6">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link id="favicon" rel="icon" href="">
+  <style>
+    html:not(.admin-authenticated) { display: none !important; }
+  </style>
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session');
+        const session = await res.json();
+        if (!session.loggedIn || session.role !== 'admin') {
+          window.location.replace('../login.html');
+        } else {
+          document.documentElement.classList.add('admin-authenticated');
+        }
+      } catch (e) {
+        window.location.replace('../login.html');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+
+  <div class="admin-dashboard-container">
+    
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="admin-logo">
+        <img src="" alt="" class="logo-img" style="display: none;">
+        <span><span class="brand-name">Richtwist</span> Admin</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span style="font-size:0.9rem; color: var(--gray-700);">Logged in as <strong>Admin</strong></span>
+        <button onclick="logoutAdmin()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">Log Out</button>
+      </div>
+    </header>
+
+    <!-- Navigation Menu Tabs -->
+    <nav class="admin-actions" style="margin-bottom: 2rem;">
+      <a href="dashboard.html" class="btn btn-primary" style="background-color: var(--primary);">Dashboard Overview</a>
+      <a href="orders.html" class="btn btn-secondary">Manage Orders</a>
+      <a href="products.html" class="btn btn-secondary">Manage Products</a>
+      <a href="../index.html" class="btn btn-secondary" target="_blank">Storefront <i class="fa fa-external-link-alt" style="font-size: 0.75rem; margin-left: 0.25rem;"></i></a>
+    </nav>
+
+    <!-- Metrics Cards Grid -->
+    <section class="admin-stats-grid">
+      <div class="stat-card primary">
+        <span class="stat-title">Total Orders</span>
+        <div class="stat-value" id="stat-total-orders">0</div>
+      </div>
+      <div class="stat-card warning">
+        <span class="stat-title">Pending Orders</span>
+        <div class="stat-value" id="stat-pending-orders">0</div>
+      </div>
+      <div class="stat-card success">
+        <span class="stat-title">Delivered Orders</span>
+        <div class="stat-value" id="stat-delivered-orders">0</div>
+      </div>
+      <div class="stat-card info">
+        <span class="stat-title">Total Revenue</span>
+        <div class="stat-value" id="stat-revenue">&#8377;0.00</div>
+      </div>
+    </section>
+
+    <!-- Welcome Content -->
+    <section style="background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 2.5rem; box-shadow: var(--shadow);">
+      <h2 style="margin-bottom: 1rem; font-family:'Poppins';">Welcome to the Administration Console</h2>
+      <p style="color: var(--gray-700); margin-bottom: 1.5rem; max-width: 800px;">
+        Use the buttons above to manage customer orders, track package shipments, edit statuses, and review details. You can view all orders by clicking the button below or by selecting "Manage Orders" in the navigation.
+      </p>
+      <a href="orders.html" class="btn btn-primary" style="background-color: var(--primary); border-radius: 8px;">View All Orders &rarr;</a>
+    </section>
+
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,248 @@
+﻿/* Responsive layout adjustments for Richtwist */
+
+/* DESKTOP STYLES FOR TIMELINE (default is desktop first for timeline) */
+.timeline-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 3rem 0;
+  position: relative;
+  padding: 0 1rem;
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.timeline-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--white);
+  border: 3px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: var(--gray-500);
+  transition: var(--transition);
+  font-size: 1.1rem;
+}
+
+.timeline-step.completed .timeline-circle {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.timeline-step.active .timeline-circle {
+  border-color: var(--primary);
+  background-color: var(--white);
+  color: var(--primary);
+  box-shadow: 0 0 0 5px var(--primary-light);
+  animation: pulse 1.5s infinite;
+}
+
+.timeline-label {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-align: center;
+}
+
+.timeline-step.completed .timeline-label,
+.timeline-step.active .timeline-label {
+  color: var(--dark);
+}
+
+.timeline-line {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  height: 4px;
+  background-color: var(--gray-200);
+  z-index: 1;
+  transition: var(--transition);
+}
+
+.timeline-line.completed {
+  background-color: var(--primary);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* MEDIA QUERIES */
+
+/* TABLET LANDSCAPE & BELOW (1024px) */
+@media (max-width: 1024px) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+  .storefront-container {
+    gap: 1.5rem;
+  }
+  .sidebar {
+    flex: 0 0 220px;
+  }
+}
+
+/* TABLET PORTRAIT & BELOW (768px) */
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  
+  .nav-logo {
+    order: 1;
+  }
+  
+  .nav-actions {
+    order: 2;
+  }
+
+  .nav-search {
+    order: 3;
+    flex: 1 1 100%;
+    margin-top: 0.25rem;
+  }
+
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-img {
+    max-width: 80%;
+  }
+
+  /* SIDEBAR COLLAPSES TO HORIZONTAL CHIP ROW AT TOP */
+  .storefront-container {
+    flex-direction: column;
+    padding: 0 1rem 2rem 1rem;
+    gap: 1rem;
+  }
+
+  .sidebar {
+    width: 100%;
+    align-self: stretch;
+    padding: 0.5rem 0;
+    background: transparent;
+    border: none;
+  }
+
+  .sidebar h3 {
+    display: none; /* Hide 'Categories' text to save space */
+  }
+
+  .category-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding: 0.5rem 0.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .category-list::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
+  .category-item {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    white-space: nowrap;
+    border: 1px solid var(--gray-200);
+    background-color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+
+  .product-card {
+    height: 360px;
+  }
+
+  .product-img-wrapper {
+    height: 210px;
+  }
+
+  /* TIMELINE VERTICAL ON MOBILE */
+  .timeline-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+    padding-left: 2rem;
+    margin: 2rem 0;
+  }
+
+  .timeline-step {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .timeline-label {
+    margin-top: 0;
+    text-align: left;
+  }
+
+  .timeline-line {
+    top: 0;
+    left: 20px;
+    width: 4px;
+    height: 100%;
+  }
+
+  /* ADMIN GRID */
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SMARTPHONES (480px) */
+@media (max-width: 480px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .product-card {
+    height: 400px;
+  }
+
+  .product-img-wrapper {
+    height: 250px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

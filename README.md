@@ -1,4 +1,4 @@
-# Richtwist Handcrafted E-commerce Store
+﻿# Richtwist Handcrafted E-commerce Store
 
 A complete, production-ready e-commerce platform for "Richtwist" (formerly Bannu Store) built using Node.js, Express, SQLite (`better-sqlite3`), and vanilla client-side technologies (HTML5, CSS3, and ES6+ JavaScript).
 
@@ -41,5 +41,5 @@ A complete, production-ready e-commerce platform for "Richtwist" (formerly Bannu
 Open your browser and navigate to:
 - **Storefront**: [http://localhost:3000](http://localhost:3000)
 - **Admin Dashboard**: [http://localhost:3000/admin/login.html](http://localhost:3000/admin/login.html)
-  - **Admin Email**: `admin@bannu.store`
-  - **Admin Password**: `Bannu@Admin2026`
+  - **Admin Username**: `Admin123`
+  - **Admin Password**: `Admin@12345`

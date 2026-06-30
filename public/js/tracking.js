@@ -125,7 +125,7 @@ function renderOrderSummary(items, order) {
     itemsHtml += `
       <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--gray-200);">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <img src="${item.image_path}" alt="${item.product_name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+          <img src="${encodeURI(item.image_path)}?v=1" alt="${item.product_name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';">
           <div>
             <div style="font-weight: 600; font-size: 0.9rem;">${item.product_name}</div>
             <div style="font-size: 0.8rem; color: var(--gray-500);">Qty: ${item.quantity} x \u20B9${item.unit_price}</div>

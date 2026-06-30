@@ -42,7 +42,7 @@ function renderCartPage() {
 
     html += `
       <div class="cart-item-card" style="display: flex; align-items: center; justify-content: space-between; background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; gap: 1rem;">
-        <img src="${item.imagePath}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+        <img src="${encodeURI(item.imagePath)}?v=1" alt="${item.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';">
         <div style="flex: 1;">
           <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">${item.name}</h4>
           <p style="color: var(--gray-500); font-size: 0.85rem; text-transform: capitalize;">Category: ${item.category}</p>

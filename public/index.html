@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -51,7 +51,11 @@
     
     <!-- Sidebar Categories -->
     <aside class="sidebar">
-      <h3>Categories</h3>
+      <div class="sidebar-accordion-header" id="sidebar-toggle">
+        <span class="accordion-title"><i class="fa fa-bars" style="margin-right: 8px;"></i> Categories</span>
+        <span class="accordion-arrow"><i class="fa fa-chevron-down"></i></span>
+      </div>
+      <h3 class="sidebar-desktop-title">Categories</h3>
       <ul id="category-list" class="category-list">
         <li class="category-item active" data-category="All">All Items</li>
         <!-- Dynamically loaded -->
@@ -88,6 +92,74 @@
       loadCategories();
       loadProducts();
 
+      // ResizeObserver / dynamic navbar height helper
+      const navbar = document.querySelector('.navbar');
+      if (navbar) {
+        const updateHeight = (entries) => {
+          let height;
+          if (entries && entries[0]) {
+            height = entries[0].contentRect.height;
+          } else {
+            height = navbar.offsetHeight;
+          }
+          document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+        };
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(updateHeight);
+          ro.observe(navbar);
+        } else {
+          updateHeight();
+          window.addEventListener('resize', () => updateHeight());
+        }
+      }
+
+      // Mobile Accordion Toggle Event Listener with accessibility
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const sidebar = document.querySelector('.sidebar');
+      if (toggleBtn && sidebar) {
+        toggleBtn.setAttribute('role', 'button');
+        toggleBtn.setAttribute('tabindex', '0');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.setAttribute('aria-controls', 'category-list');
+        toggleBtn.setAttribute('aria-label', 'Toggle category navigation');
+
+        const closeAccordion = () => {
+          if (sidebar.classList.contains('open')) {
+            sidebar.classList.remove('open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.focus();
+          }
+        };
+
+        const toggleAccordion = () => {
+          const isOpen = sidebar.classList.toggle('open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (!isOpen) {
+            toggleBtn.focus();
+          }
+        };
+
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleAccordion();
+        });
+
+        toggleBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleAccordion();
+          }
+        });
+
+        // Escape key closes accordion
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+            closeAccordion();
+          }
+        });
+      }
+
       // Search event listener
       let searchTimeout;
       const searchInput = document.getElementById('search-input');
@@ -121,26 +193,52 @@
         const listEl = document.getElementById('category-list');
         listEl.innerHTML = '<li class="category-item active" data-category="All">All Items</li>';
 
+        const sidebar = document.querySelector('.sidebar');
+        const toggleBtn = document.getElementById('sidebar-toggle');
+
+        const handleCategorySelect = (li, cat) => {
+          document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+          li.classList.add('active');
+          activeCategory = cat;
+          loadProducts();
+          
+          // Auto-close accordion on mobile selection and focus toggle
+          if (sidebar && sidebar.classList.contains('open')) {
+            sidebar.classList.remove('open');
+            if (toggleBtn) {
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.focus();
+            }
+          }
+        };
+
+        const setupCategoryAccessibility = (li, cat, label) => {
+          li.setAttribute('role', 'button');
+          li.setAttribute('tabindex', '0');
+          li.setAttribute('aria-label', label);
+          
+          li.addEventListener('click', () => handleCategorySelect(li, cat));
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCategorySelect(li, cat);
+            }
+          });
+        };
+
+        // Setup All Items category
+        const allLi = listEl.querySelector('[data-category="All"]');
+        if (allLi) {
+          setupCategoryAccessibility(allLi, 'All', 'Show all items');
+        }
+
         categories.forEach(cat => {
           const li = document.createElement('li');
           li.className = 'category-item';
           li.dataset.category = cat;
           li.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
-          li.addEventListener('click', () => {
-            document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
-            li.classList.add('active');
-            activeCategory = cat;
-            loadProducts();
-          });
+          setupCategoryAccessibility(li, cat, `Filter by ${cat}`);
           listEl.appendChild(li);
-        });
-
-        // Re-attach active click for 'All'
-        listEl.querySelector('[data-category="All"]').addEventListener('click', (e) => {
-          document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
-          e.target.classList.add('active');
-          activeCategory = 'All';
-          loadProducts();
         });
 
       } catch (error) {
@@ -216,7 +314,7 @@
         html += `
           <div class="product-card" style="opacity: 0; animation: fadeIn 0.4s ease forwards;" onclick="location.href='product.html?id=${prod.id}'">
             <div class="product-img-wrapper">
-              <img src="${prod.image_path}" alt="${prod.name}">
+              <img src="${encodeURI(prod.image_path)}?v=${new Date(prod.created_at).getTime() || Date.now()}" alt="${prod.name}" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';">
             </div>
             <div class="product-info">
               <div>

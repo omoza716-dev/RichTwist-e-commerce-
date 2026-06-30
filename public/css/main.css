@@ -1,5 +1,9 @@
-﻿/* Custom Design System for Richtwist Store */
+/* Custom Design System for Richtwist Store */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+html {
+  scroll-behavior: smooth;
+}
 
 :root {
   --primary: #E91E8C;
@@ -244,11 +248,38 @@ a {
   border-radius: var(--radius);
   border: 1px solid var(--gray-200);
   align-self: flex-start;
+  position: sticky;
+  top: calc(var(--navbar-height, 60px) + 20px);
+  max-height: calc(100vh - var(--navbar-height, 60px) - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 30, 140, 0.25) rgba(0, 0, 0, 0.05);
 }
 
-.sidebar h3 {
+/* Chrome/Safari scrollbar styles */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 3px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(233, 30, 140, 0.25);
+  border-radius: 3px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary);
+}
+
+.sidebar-desktop-title {
+  display: block;
   margin-bottom: 1rem;
   font-size: 1.1rem;
+}
+
+.sidebar-accordion-header {
+  display: none;
 }
 
 .category-list {
@@ -260,20 +291,30 @@ a {
   margin-bottom: 0.4rem;
   border-radius: 8px;
   cursor: pointer;
-  transition: var(--transition);
   font-weight: 500;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: var(--gray-700);
+  background-color: transparent;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  border: 1px solid transparent;
 }
 
 .category-item:hover {
-  background-color: var(--light);
+  background-color: var(--primary-light);
   color: var(--primary);
 }
 
 .category-item.active {
   background-color: var(--primary);
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(233, 30, 140, 0.25);
+}
+
+.category-item.active:hover {
+  background-color: var(--primary-hover);
   color: var(--white);
 }
 

@@ -169,6 +169,88 @@ function scanAndSeedProducts() {
   }
 
   console.log(`Product scanning complete. Added ${addedCount} new product entries.`);
+
+  // --- AUTOMATIC DATABASE REPAIR & VALIDATION SECTION ---
+  try {
+    console.log('Running product database validation and repair...');
+    const allProds = db.prepare('SELECT * FROM products').all();
+    
+    const normalizeName = (str) => {
+      const base = path.basename(str, path.extname(str));
+      return base.toLowerCase().replace(/[^a-z0-9]/g, '');
+    };
+
+    const pathMap = {};
+
+    for (const prod of allProds) {
+      const relativeImagePath = prod.image_path.startsWith('/') ? prod.image_path.slice(1) : prod.image_path;
+      const fullPath = path.join(__dirname, relativeImagePath);
+      const fileExists = fs.existsSync(fullPath);
+
+      const ext = path.extname(prod.image_path).toLowerCase();
+      if (!allowedExtensions.includes(ext)) {
+        console.warn(`[INCORRECT EXTENSION] Product ID ${prod.id} has unsupported image extension: ${ext} (${prod.image_path})`);
+      }
+
+      if (fileExists) {
+        // Path is correct. Check for duplicate image paths in the database.
+        if (pathMap[prod.image_path]) {
+          const duplicateId = pathMap[prod.image_path];
+          console.warn(`[DUPLICATE FILENAME] Product ID ${prod.id} has duplicate image path with Product ID ${duplicateId}: ${prod.image_path}`);
+          // Remove the duplicate product (keeping the first one we saw)
+          db.prepare('DELETE FROM products WHERE id = ?').run(prod.id);
+          console.warn(`[REPAIRED DUPLICATE] Deleted duplicate product ID ${prod.id} to avoid listing duplicates`);
+        } else {
+          pathMap[prod.image_path] = prod.id;
+        }
+      } else {
+        // Path is missing/broken. Attempt repair.
+        console.warn(`[MISSING FILE] File not found at path: ${prod.image_path} for product ID: ${prod.id}`);
+        
+        const categoryDir = path.join(__dirname, 'bannu', prod.category);
+        if (fs.existsSync(categoryDir)) {
+          const files = fs.readdirSync(categoryDir);
+          const normalizedDbName = normalizeName(prod.image_path);
+          let matchedFile = null;
+
+          for (const file of files) {
+            const fileExt = path.extname(file).toLowerCase();
+            if (allowedExtensions.includes(fileExt)) {
+              const normalizedDiskName = normalizeName(file);
+              if (normalizedDbName.includes(normalizedDiskName) || normalizedDiskName.includes(normalizedDbName)) {
+                matchedFile = file;
+                break;
+              }
+            }
+          }
+
+          if (matchedFile) {
+            const newImagePath = `/bannu/${prod.category}/${matchedFile}`;
+            console.log(`[MATCH FOUND] Found matching file on disk: "${matchedFile}" for broken path "${prod.image_path}"`);
+            
+            // Check if this new path is already in the database
+            const existing = db.prepare('SELECT id FROM products WHERE image_path = ?').get(newImagePath);
+            if (existing) {
+              // It would create a duplicate. Delete this broken product safely.
+              db.prepare('DELETE FROM products WHERE id = ?').run(prod.id);
+              console.warn(`[REPAIRED DUPLICATE] Deleted broken product ID ${prod.id} since active product ID ${existing.id} already exists for same path: ${newImagePath}`);
+            } else {
+              // Update path
+              db.prepare('UPDATE products SET image_path = ? WHERE id = ?').run(newImagePath, prod.id);
+              console.log(`[REPAIRED PATH] Updated product ID ${prod.id} image_path to: ${newImagePath}`);
+              pathMap[newImagePath] = prod.id;
+            }
+          } else {
+            console.warn(`[REPAIR FAILED] Could not find any matching file on disk for broken path: ${prod.image_path}`);
+          }
+        } else {
+          console.warn(`[REPAIR FAILED] Category directory does not exist: ${categoryDir}`);
+        }
+      }
+    }
+  } catch (repairError) {
+    console.error('Error running database validation/repair:', repairError);
+  }
 }
 
 // CUSTOM SQLITE SESSION STORE FOR EXPRESS-SESSION

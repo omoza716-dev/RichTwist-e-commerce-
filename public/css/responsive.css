@@ -1,4 +1,4 @@
-﻿/* Responsive layout adjustments for Richtwist */
+/* Responsive layout adjustments for Richtwist */
 
 /* DESKTOP STYLES FOR TIMELINE (default is desktop first for timeline) */
 .timeline-container {
@@ -137,7 +137,7 @@
     max-width: 80%;
   }
 
-  /* SIDEBAR COLLAPSES TO HORIZONTAL CHIP ROW AT TOP */
+  /* SIDEBAR COLLAPSES TO ACCORDION DROPDOWN ON MOBILE */
   .storefront-container {
     flex-direction: column;
     padding: 0 1rem 2rem 1rem;
@@ -146,37 +146,105 @@
 
   .sidebar {
     width: 100%;
-    align-self: stretch;
-    padding: 0.5rem 0;
+    position: static; /* Remove sticky on mobile */
+    max-height: none;
+    overflow: visible;
+    padding: 0;
     background: transparent;
     border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .sidebar h3 {
-    display: none; /* Hide 'Categories' text to save space */
+  .sidebar-desktop-title {
+    display: none; /* Hide standard title */
+  }
+
+  .sidebar-accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--white);
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--dark);
+    user-select: none;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+  }
+
+  .sidebar-accordion-header:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .accordion-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .sidebar.open .accordion-arrow {
+    transform: rotate(180deg);
   }
 
   .category-list {
     display: flex;
-    overflow-x: auto;
+    flex-direction: column;
+    max-height: 0;
+    opacity: 0;
+    overflow-y: auto;
     gap: 0.5rem;
-    padding: 0.5rem 0.25rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none; /* Firefox */
+    background-color: var(--white);
+    padding: 0;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    box-shadow: none;
+    transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, padding 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .category-list::-webkit-scrollbar {
-    display: none; /* Chrome/Safari */
+  .sidebar.open .category-list {
+    max-height: 60vh; /* Smoothly expands up to 60% of mobile viewport height, then scrolls internally if needed */
+    opacity: 1;
+    padding: 0.75rem;
+    border-color: var(--gray-200);
+    box-shadow: var(--shadow);
   }
 
   .category-item {
-    flex: 0 0 auto;
+    width: 100%;
     margin-bottom: 0;
-    white-space: nowrap;
-    border: 1px solid var(--gray-200);
-    background-color: var(--white);
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    font-weight: 500;
+    color: var(--gray-700);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px; /* Touch target size requirement */
+  }
+
+  .category-item:hover {
+    background-color: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .category-item.active {
+    background-color: var(--primary);
+    color: var(--white);
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(233, 30, 140, 0.2);
+  }
+
+  .category-item.active:hover {
+    background-color: var(--primary-hover);
+    color: var(--white);
   }
 
   .product-grid {

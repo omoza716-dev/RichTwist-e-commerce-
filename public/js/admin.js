@@ -259,7 +259,7 @@ function renderOrderDetail(data) {
   items.forEach(item => {
     itemsHtml += `
       <div class="order-item-row">
-        <img src="${item.image_path}" alt="${item.product_name}">
+        <img src="${encodeURI(item.image_path)}?v=1" alt="${item.product_name}" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';">
         <div class="order-item-details">
           <div class="order-item-name">${item.product_name}</div>
           <div class="order-item-meta">Price: \u20B9${item.unit_price.toFixed(2)} | Qty: ${item.quantity}</div>
@@ -416,7 +416,7 @@ async function loadAdminProducts() {
 
       html += `
         <tr id="product-row-${p.id}">
-          <td><img src="${p.image_path}" class="product-thumbnail" alt="${p.name}" onerror="this.src='../bannu/logo/placeholder.png'"></td>
+          <td><img src="${encodeURI(p.image_path)}?v=1" class="product-thumbnail" alt="${p.name}" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';"></td>
           <td>#${p.id}</td>
           <td><strong>${p.name}</strong></td>
           <td style="text-transform: capitalize;">${p.category}</td>
@@ -519,7 +519,7 @@ function setupProductForm() {
         const escapedName = name.replace(/'/g, "\\'");
         const newRowHtml = `
           <tr id="product-row-${id}" style="opacity: 0; animation: fadeIn 0.4s ease forwards;">
-            <td><img src="${image_path}" class="product-thumbnail" alt="${name}" onerror="this.src='../bannu/logo/placeholder.png'"></td>
+            <td><img src="${encodeURI(image_path)}?v=1" class="product-thumbnail" alt="${name}" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 200\'><rect width=\'100%\' height=\'100%\' fill=\'%23F7FAFC\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Inter,sans-serif\' font-size=\'14\' fill=\'%23A0AEC0\'>Image Not Found</text></svg>';"></td>
             <td>#${id}</td>
             <td><strong>${name}</strong></td>
             <td style="text-transform: capitalize;">${category}</td>

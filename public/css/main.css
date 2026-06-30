@@ -116,7 +116,7 @@ a {
 .nav-logo img {
   height: 40px;
   width: 40px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 50%;
   border: 2px solid var(--primary);
 }

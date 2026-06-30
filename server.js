@@ -22,14 +22,21 @@ try {
   if (fs.existsSync(logoDir)) {
     const files = fs.readdirSync(logoDir);
     const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.jfif'];
-    const logoFile = files.find(file => {
-      const ext = path.extname(file).toLowerCase();
-      return allowedExtensions.includes(ext);
-    });
-    if (logoFile) {
-      logoUrl = `/bannu/logo/${logoFile}`;
+    
+    // Prioritize the new brand logo if it exists in the folder
+    const targetLogo = 'Gemini_Generated_Image_dghqxxdghqxxdghq.png';
+    if (files.includes(targetLogo)) {
+      logoUrl = `/bannu/logo/${targetLogo}`;
     } else {
-      console.warn('Warning: No logo image file found in bannu/logo/');
+      const logoFile = files.find(file => {
+        const ext = path.extname(file).toLowerCase();
+        return allowedExtensions.includes(ext);
+      });
+      if (logoFile) {
+        logoUrl = `/bannu/logo/${logoFile}`;
+      } else {
+        console.warn('Warning: No logo image file found in bannu/logo/');
+      }
     }
   } else {
     console.warn(`Warning: Logo directory does not exist at ${logoDir}`);
